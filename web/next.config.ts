@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  output: "standalone",
+const sharedConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -13,5 +12,12 @@ const nextConfig: NextConfig = {
     },
   },
 };
+
+const nextConfig: NextConfig = process.env.VERCEL
+  ? sharedConfig
+  : {
+      ...sharedConfig,
+      output: "standalone",
+    };
 
 export default nextConfig;
