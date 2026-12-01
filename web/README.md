@@ -73,6 +73,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create the Vercel project with `web` as its root directory. Vercel detects the
+Next.js app and uses `pnpm build`; `output: "standalone"` is enabled only for
+self-hosted builds, not Vercel builds.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `NEXT_PUBLIC_API_URL` in the Vercel project to the public Cloud Run API URL.
+The value is compiled into the browser bundle, so redeploy after changing it.
+The browser origin must also be present in the API's `CORS_ORIGINS` setting.
+
+The former Cloud Run web URL can remain online as a redirect using
+[`redirect`](redirect/). Its production `VERCEL_WEB_URL` is
+`https://voxora-web-next.vercel.app`; override that environment variable when
+deploying under a custom origin.

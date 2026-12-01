@@ -10,6 +10,9 @@ REPO=voxora
 # TAG=20261030174355
 TAG=latest
 
+VERCEL_WEB_URL="${VERCEL_WEB_URL:-https://voxora-web-next.vercel.app}"
+VERCEL_WEB_URL="${VERCEL_WEB_URL%/}"
+WEB_ORIGIN="${WEB_ORIGIN:-$VERCEL_WEB_URL}"
 
 API_SA=voxora-api-run@${PROJECT_ID}.iam.gserviceaccount.com
 WEB_SA=voxora-web-run@${PROJECT_ID}.iam.gserviceaccount.com
@@ -95,43 +98,44 @@ case "$1" in
           --max-instances 1 \
           --timeout 1200 \
           --env-vars-file ./infra/env/voxora-api.env.yaml \
+          --update-env-vars "CORS_ORIGINS=${WEB_ORIGIN}" \
           --set-secrets "SARVAM_API_KEY=voxora-sarvam-api-key:latest,LLM_API_KEY=voxora-llm-api-key:latest,RATE_LIMIT_SECRET=voxora-rate-limit-secret:latest"
     ;;
 
     'web-build')
-        WEB_IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/web:${TAG}"
-        API_URL=$(gcloud run services describe voxora-api --region "$REGION" --format="value(status.url)")
+        WEB_REDIRECT_IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/web-redirect:${TAG}"
 
-        gcloud builds submit web \
-            --config=./infra/env/voxora-cloudbuild-web.yaml \
-            --substitutions="_API_URL=${API_URL},_IMAGE=${WEB_IMAGE}"
+        gcloud builds submit web/redirect \
+            --tag "$WEB_REDIRECT_IMAGE" \
+            --timeout=10m
     ;;
 
     'web-deploy')
-        WEB_IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/web:${TAG}"
+        WEB_REDIRECT_IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/web-redirect:${TAG}"
 
         gcloud run deploy voxora-web \
-          --image "$WEB_IMAGE" \
+          --image "$WEB_REDIRECT_IMAGE" \
           --region "$REGION" \
           --platform managed \
           --service-account "$WEB_SA" \
-          --port 3000 \
+          --port 8080 \
           --allow-unauthenticated \
-          --cpu 1 \
-          --memory 512Mi \
-          --concurrency 80 \
+          --cpu 0.1 \
+          --memory 128Mi \
+          --concurrency 1000 \
           --min-instances 0 \
-          --max-instances 3 \
-          --timeout 60
+          --max-instances 10 \
+          --timeout 60 \
+          --set-env-vars "VERCEL_WEB_URL=${VERCEL_WEB_URL}"
 
-        WEB_URL=$(gcloud run services describe voxora-web --region "$REGION" --format="value(status.url)")
         gcloud run services update voxora-api \
           --region "$REGION" \
-          --update-env-vars "CORS_ORIGINS=${WEB_URL}"
+          --update-env-vars "CORS_ORIGINS=${WEB_ORIGIN}"
     ;;
 
     *)
-        echo "Usage: $0 {start|stop}"
+        echo "Usage: $0 {api-build|api-deploy|web-build|web-deploy}"
+        echo "Set VERCEL_WEB_URL to override https://voxora-web-next.vercel.app."
         exit 1
     ;;
 esac

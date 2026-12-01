@@ -25,7 +25,9 @@ docker compose --env-file infra/.env \
 
 `NEXT_PUBLIC_API_URL` is baked into the web build. Use a browser-reachable URL
 and rebuild the web image after changing it. For a remote deployment, set it to
-the public API URL and add the web origin to `CORS_ORIGINS`.
+the public API URL and add the web origin to `CORS_ORIGINS`. The production web
+app runs on Vercel with `web` as the project root; the Cloud Run web service only
+redirects old URLs. See [`DEPLOYMENT.md`](../DEPLOYMENT.md).
 
 Set `RATE_LIMIT_SECRET` to a long random value before exposing the API. Rate
 limit counters are process-local, so run one API replica until they move to a
