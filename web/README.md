@@ -82,6 +82,5 @@ The value is compiled into the browser bundle, so redeploy after changing it.
 The browser origin must also be present in the API's `CORS_ORIGINS` setting.
 
 The former Cloud Run web URL can remain online as a redirect using
-[`redirect`](redirect/). Its production `VERCEL_WEB_URL` is
-`https://voxora-web-next.vercel.app`; override that environment variable when
-deploying under a custom origin.
+[`redirect`](redirect/). It returns a permanent `308` redirect to
+`https://voxora-web-next.vercel.app`.

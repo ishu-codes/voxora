@@ -284,15 +284,14 @@ gcloud run deploy voxora-web \
   --allow-unauthenticated \
   --cpu 0.1 \
   --memory 128Mi \
-  --concurrency 1000 \
+  --concurrency 1 \
   --min-instances 0 \
-  --max-instances 10 \
-  --timeout 60 \
-  --set-env-vars "VERCEL_WEB_URL=${VERCEL_WEB_URL}"
+  --max-instances 3 \
+  --timeout 5
 ```
 
-The Nginx template substitutes `VERCEL_WEB_URL` when the container starts and
-preserves the requested path and query string in the redirect.
+The Nginx configuration returns a permanent `308` redirect to the Vercel
+production origin and preserves the requested path and query string.
 
 Get the old Cloud Run URL:
 
